@@ -16,6 +16,7 @@ import org.springframework.web.client.HttpClientErrorException;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import br.com.theorondon.front_gestao_vagas.modules.candidate.service.CandidateService;
+import br.com.theorondon.front_gestao_vagas.modules.candidate.service.FindJobService;
 import br.com.theorondon.front_gestao_vagas.modules.candidate.service.ProfileCandidateService;
 import jakarta.servlet.http.HttpSession;
 
@@ -28,6 +29,9 @@ public class CandidateController {
 
     @Autowired 
     private ProfileCandidateService profileCandidateService;
+
+    @Autowired 
+    private FindJobService findJobService;
 
     @GetMapping("/login")
     public String login() {
@@ -76,7 +80,24 @@ public class CandidateController {
 
     @GetMapping("/jobs")
     @PreAuthorize("hasRole('CANDIDATE')")
-    public String jobs() {
+    public String jobs(Model model, String filter) {
+        
+        System.out.println("Filter: " + filter);
+
+        try {
+            if(filter != null) {
+                // model.addAtribute("jobs", filter);
+                this.findJobService.execute(getToken(), filter);
+            } 
+        } catch (HttpClientErrorException e) {
+            return "redirect:/candidate/login"; 
+        }        
+
         return "candidate/jobs";
+    }
+
+    private String getToken() {
+        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+        return authentication.getDetails().toString();
     }
 }
