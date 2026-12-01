@@ -86,8 +86,10 @@ public class CandidateController {
 
         try {
             if(filter != null) {
-                // model.addAtribute("jobs", filter);
-                this.findJobService.execute(getToken(), filter);
+                
+                var jobs = this.findJobService.execute(getToken(), filter);                
+                model.addAttribute("jobs", jobs);
+                
             } 
         } catch (HttpClientErrorException e) {
             return "redirect:/candidate/login"; 
